@@ -43,6 +43,20 @@ describe("Basic functionality", () => {
         expect(res).toEqual({ w: undefined, x: 3, y: 4, z: 5 })
     })
 
+    it("serializes decorated constructor parameters", () => {
+        class Person {
+            constructor(
+                @serializable(alias("first_name")) public firstName: string,
+                @serializable(alias("last_name")) public lastName: string
+            ) {}
+        }
+
+        expect(serialize(new Person("Ada", "Lovelace"))).toEqual({
+            first_name: "Ada",
+            last_name: "Lovelace",
+        })
+    })
+
     it("(de)serialize class with constructor params", () => {
         class Rectangle {
             @serializable
