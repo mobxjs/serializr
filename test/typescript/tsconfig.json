@@ -8,5 +8,5 @@
         "useDefineForClassFields": true,
         "esModuleInterop": true
     },
-    "files": ["ts.test.ts", "mobx-ts.test.ts"]
+    "files": ["ts.test.ts", "mobx-ts.test.ts", "serializable-types.test.ts"]
 }

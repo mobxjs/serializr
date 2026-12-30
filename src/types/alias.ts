@@ -21,7 +21,10 @@ import { PropSchema, PropDef } from "../api/types";
  * @param name name of the json field to be used for this property
  * @param propSchema propSchema to (de)serialize the contents of this field
  */
-export default function alias(name: string, propSchema?: PropDef): PropSchema {
+export default function alias(
+    name: string,
+    propSchema?: PropDef
+): PropSchema & { jsonname: string } {
     invariant(name && typeof name === "string", "expected prop name as first argument");
     propSchema = !propSchema || propSchema === true ? _defaultPrimitiveProp : propSchema;
     invariant(isPropSchema(propSchema), "expected prop schema as second argument");

@@ -73,12 +73,22 @@ function serializableDecorator(
     return descriptor;
 }
 
+type SerializablePropertyDecorator = (
+    target: any,
+    key: string,
+    baseDescriptor?: PropertyDescriptor
+) => void;
+
+type SerializableAliasedDecorator = {
+    (target: { prototype: object }, key: undefined, parameterIndex: number): void;
+} & SerializablePropertyDecorator;
+
 /**
  * Decorator that defines a new property mapping on the default model schema for the class
  * it is used in.
  *
- * When using typescript, the decorator can also be used on fields declared as constructor arguments (using the `private` / `protected` / `public` keywords).
- * The default factory will then invoke the constructor with the correct arguments as well.
+ * With TypeScript's legacy decorators, use `@serializable(alias("jsonName"))` to
+ * serialize a parameter property declared in the constructor.
  *
  * @example
  * class Todo {
@@ -98,31 +108,28 @@ function serializableDecorator(
  * const todo = deserialize(Todo, json)
  */
 export default function serializable(
-    propSchema: PropDef
-): (target: any, key: string | undefined, baseDescriptor?: PropertyDescriptor | number) => void;
+    propSchema: PropSchema & { jsonname: string }
+): SerializableAliasedDecorator;
+export default function serializable(propSchema: PropDef): SerializablePropertyDecorator;
 export default function serializable(
     target: any,
     key: string,
     baseDescriptor?: PropertyDescriptor
 ): void;
 export default function serializable(
-    targetOrPropSchema: any | PropDef,
+    targetOrPropSchema: unknown,
     key?: string,
     baseDescriptor?: PropertyDescriptor
-) {
+): SerializablePropertyDecorator | void {
     if (!key) {
         // decorated with propSchema
-        const propSchema =
-            targetOrPropSchema === true
-                ? _defaultPrimitiveProp
-                : (targetOrPropSchema as PropSchema);
+        const propSchema = targetOrPropSchema === true ? _defaultPrimitiveProp : targetOrPropSchema;
         invariant(isPropSchema(propSchema), "@serializable expects prop schema");
-        const result: (
-            target: object,
-            key2: string | undefined,
-            baseDescriptor2?: PropertyDescriptor | number
-        ) => void = serializableDecorator.bind(null, propSchema);
-        return result;
+        const decorator: SerializableAliasedDecorator = serializableDecorator.bind(
+            null,
+            propSchema
+        );
+        return decorator;
     } else {
         // decorated without arguments, treat as primitive
         serializableDecorator(primitive(), targetOrPropSchema, key, baseDescriptor);
