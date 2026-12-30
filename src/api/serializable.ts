@@ -18,8 +18,8 @@ function getParamNames(func: (...args: any[]) => any) {
 function serializableDecorator(
     propSchema: PropSchema,
     target: any,
-    propName: string,
-    descriptor: PropertyDescriptor | undefined
+    propName: string | undefined,
+    descriptor?: PropertyDescriptor | number
 ) {
     invariant(
         arguments.length >= 2,
@@ -68,7 +68,8 @@ function serializableDecorator(
         info = createModelSchema(target.constructor, {}, factory);
     info.props[propName] = propSchema;
     // MWE: why won't babel work without?
-    if (descriptor && !descriptor.get && !descriptor.set) descriptor.writable = true;
+    if (descriptor && typeof descriptor !== "number" && !descriptor.get && !descriptor.set)
+        descriptor.writable = true;
     return descriptor;
 }
 
@@ -98,7 +99,7 @@ function serializableDecorator(
  */
 export default function serializable(
     propSchema: PropDef
-): (target: any, key: string, baseDescriptor?: PropertyDescriptor) => void;
+): (target: any, key: string | undefined, baseDescriptor?: PropertyDescriptor | number) => void;
 export default function serializable(
     target: any,
     key: string,
@@ -116,8 +117,11 @@ export default function serializable(
                 ? _defaultPrimitiveProp
                 : (targetOrPropSchema as PropSchema);
         invariant(isPropSchema(propSchema), "@serializable expects prop schema");
-        const result: (target: object, key2: string, baseDescriptor2: PropertyDescriptor) => void =
-            serializableDecorator.bind(null, propSchema);
+        const result: (
+            target: object,
+            key2: string | undefined,
+            baseDescriptor2?: PropertyDescriptor | number
+        ) => void = serializableDecorator.bind(null, propSchema);
         return result;
     } else {
         // decorated without arguments, treat as primitive
